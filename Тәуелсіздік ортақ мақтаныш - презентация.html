@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тәуелсіздік – ортақ мақтаныш</title>
+<style>
+:root{--blue:#00AFCA;--deep:#06607E;--navy:#073B57;--gold:#FEC50C;--gold2:#E0A800;--white:#fff;--cream:#FFF8E1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#03263a;overflow:hidden;font-family:"Segoe UI",Arial,"Helvetica Neue",sans-serif}
+#wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center center;flex:none;overflow:hidden;border-radius:6px;box-shadow:0 10px 60px rgba(0,0,0,.5)}
+.slide{position:absolute;inset:0;padding:70px 80px 80px;color:var(--navy);
+ background:radial-gradient(circle at 85% 15%,rgba(254,197,12,.25),transparent 35%),linear-gradient(160deg,#E9FAFD 0%,#FFFFFF 45%,#DDF4FA 100%);
+ opacity:0;visibility:hidden;transform:translateX(60px) scale(.98);transition:opacity .6s ease,transform .6s ease,visibility .6s}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide.prev{transform:translateX(-60px) scale(.98)}
+.slide.dark{color:#fff;background:radial-gradient(circle at 50% 38%,rgba(254,197,12,.35),transparent 40%),linear-gradient(160deg,#00AFCA 0%,#0089A8 55%,#06607E 100%)}
+.orn{position:absolute;left:0;right:0;height:34px;background-repeat:repeat-x;background-size:68px 34px;opacity:.95;pointer-events:none}
+.orn.top{top:0}.orn.bot{bottom:0;transform:scaleY(-1)}
+h1{font-size:60px;line-height:1.08;font-weight:800;letter-spacing:.5px}
+h2{font-size:40px;font-weight:800;margin-bottom:18px;color:var(--deep)}
+.dark h2{color:#fff}
+.tag{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;border-radius:30px;padding:6px 18px;font-size:18px;margin-bottom:14px}
+.btn{cursor:pointer;border:none;border-radius:14px;padding:12px 22px;font-size:20px;font-weight:700;background:var(--gold);color:var(--navy);box-shadow:0 4px 0 var(--gold2);transition:transform .15s,box-shadow .15s,background .2s;font-family:inherit}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--gold2)}
+.btn.blue{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--deep)}
+.btn.white{background:#fff;color:var(--deep);box-shadow:0 4px 0 #b9dce6}
+.card{background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(6,96,126,.15);padding:20px;border:3px solid transparent}
+.grid{display:grid;gap:20px}
+.muted{opacity:.85}
+/* nav */
+#nav{position:absolute;bottom:14px;right:18px;display:flex;gap:8px;align-items:center;z-index:50}
+#nav button{width:46px;height:46px;border-radius:50%;border:none;background:rgba(255,255,255,.92);color:var(--deep);font-size:22px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2);font-weight:800}
+#count{background:rgba(255,255,255,.92);color:var(--deep);border-radius:20px;padding:10px 14px;font-weight:800;font-size:16px}
+#prog{position:absolute;left:0;bottom:0;height:5px;background:var(--gold);z-index:51;transition:width .5s}
+#snd{font-size:18px!important}
+/* title */
+.sunbig{position:absolute;right:70px;top:120px;width:400px;height:400px;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes glow{50%{filter:drop-shadow(0 0 25px #FEC50C)}}
+.badge35{position:absolute;right:205px;top:255px;width:130px;height:130px;border-radius:50%;background:#fff;color:var(--deep);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:52px;line-height:1;box-shadow:0 0 0 8px rgba(255,255,255,.35)}
+.badge35 small{font-size:15px;font-weight:800;margin-top:4px}
+/* hearts */
+.heartbox{position:relative;width:520px;height:440px}
+.hslot{position:absolute;width:62px;height:62px;transition:transform .3s}
+.hslot svg{width:100%;height:100%}
+.hslot.on{animation:pop .5s}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;max-height:150px;overflow:auto}
+.words span{background:#fff;border:2px solid var(--blue);border-radius:20px;padding:4px 12px;font-weight:700;font-size:17px;animation:pop .4s}
+input.txt{font-size:22px;padding:12px 16px;border-radius:12px;border:3px solid var(--blue);width:330px;font-family:inherit;outline:none}
+/* timeline */
+.train{display:flex;align-items:center;gap:0;margin:6px 0 24px}
+.st{flex:1;text-align:center;font-weight:800;font-size:16px;color:#7aa9b8;position:relative}
+.st:before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#cfe9f0;margin:0 auto 6px;border:4px solid #fff;box-shadow:0 0 0 2px #cfe9f0}
+.st.done{color:var(--deep)}.st.done:before{background:var(--gold);box-shadow:0 0 0 2px var(--gold2)}
+.st:after{content:"";position:absolute;top:11px;left:50%;width:100%;height:4px;background:#cfe9f0;z-index:-1}
+.st:last-child:after{display:none}
+.st.done:after{background:var(--gold)}
+.flip{perspective:1200px;height:410px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .8s;transform-style:preserve-3d}
+.flip.open .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;padding:26px 28px;box-shadow:0 10px 30px rgba(6,96,126,.2)}
+.front{background:linear-gradient(150deg,var(--blue),var(--deep));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.front .yr{font-size:96px;font-weight:900;color:var(--gold);line-height:1}
+.front .nm{font-size:28px;font-weight:800;margin-top:10px}
+.front .hint{margin-top:18px;font-size:17px;opacity:.85}
+.back{background:#fff;transform:rotateY(180deg);font-size:21px;line-height:1.45;color:var(--navy);border:4px solid var(--gold)}
+.back h3{font-size:26px;color:var(--deep);margin-bottom:8px}
+.q{margin-top:12px;background:var(--cream);border-radius:12px;padding:10px 14px;font-size:19px}
+.q b{color:var(--deep)}
+.q .ans{display:none;color:#1a8f3a;font-weight:800}
+.q.show .ans{display:inline}
+/* symbols */
+.sym{text-align:center;cursor:pointer;transition:transform .2s}
+.sym:hover{transform:translateY(-4px)}
+.sym .pic{height:210px;display:flex;align-items:center;justify-content:center}
+.sym h3{font-size:28px;color:var(--deep);margin:8px 0}
+.sym .mean{font-size:17px;line-height:1.4;text-align:left;max-height:0;overflow:hidden;transition:max-height .6s}
+.sym.open .mean{max-height:260px}
+.sym.open{border-color:var(--gold)}
+/* groups */
+.grp h3{font-size:28px;margin:6px 0}
+.grp p{font-size:17.5px;line-height:1.4}
+.grp .ic{height:90px}
+.timer{font-size:66px;font-weight:900;color:var(--deep);font-variant-numeric:tabular-nums}
+.timer.end{color:#d62828;animation:float .5s infinite}
+/* places */
+.place{padding:0;overflow:hidden;cursor:pointer;position:relative}
+.place svg{display:block;width:100%;height:170px}
+.place .t{padding:10px 14px;font-weight:800;font-size:20px;color:var(--deep)}
+.place .f{position:absolute;inset:0;background:rgba(6,96,126,.94);color:#fff;padding:18px;font-size:18px;line-height:1.4;opacity:0;transition:opacity .4s;display:flex;align-items:center}
+.place.open .f{opacity:1}
+/* game */
+.gwrap{display:grid;grid-template-columns:1fr 330px;gap:26px;height:100%}
+.qtype{font-size:18px;font-weight:800;color:var(--gold2);text-transform:uppercase;letter-spacing:1px}
+.qtext{font-size:34px;font-weight:800;margin:10px 0 22px;line-height:1.25;min-height:86px}
+.opts{display:grid;gap:14px}
+.opt{cursor:pointer;background:#fff;border:3px solid #bfe6ef;border-radius:16px;padding:16px 20px;font-size:25px;font-weight:700;color:var(--navy);text-align:left;font-family:inherit;transition:transform .15s,border-color .2s,background .2s}
+.opt:hover{border-color:var(--blue);transform:translateX(4px)}
+.opt.ok{background:#d8f8df;border-color:#2bb14d;animation:pop .4s}
+.opt.no{background:#ffe0e0;border-color:#e04848;animation:shake .4s}
+.opts.pics{grid-template-columns:repeat(3,1fr)}
+.opts.pics .opt{text-align:center;padding:10px}
+.opts.pics .opt svg{width:100%;height:150px}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.fb{font-size:24px;font-weight:800;margin-top:16px;min-height:34px}
+.sunbox{text-align:center}
+.sunbox svg{width:320px;height:320px}
+.ray{fill:#e3eef2;transition:fill .5s}
+.ray.lit{fill:var(--gold);filter:drop-shadow(0 0 6px rgba(254,197,12,.9))}
+.score{font-size:24px;font-weight:800;color:var(--deep)}
+.letters{display:flex;gap:10px;margin:-6px 0 18px}
+.letters span{width:54px;height:54px;border-radius:12px;background:var(--gold);color:var(--navy);font-weight:900;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 var(--gold2)}
+#gend{position:absolute;inset:0;background:rgba(3,38,58,.88);display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff;text-align:center;z-index:20}
+#gend.show{display:flex}
+#gend h2{color:var(--gold);font-size:52px}
+/* tree */
+.leaf{position:absolute;background:#5fbf4a;color:#fff;border-radius:0 60% 0 60%;padding:8px 12px;font-size:14px;font-weight:700;max-width:170px;line-height:1.2;animation:pop .6s;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.leaf:nth-child(3n){background:#2e9e56}.leaf:nth-child(3n+1){background:#79c943;color:#173}
+/* safety */
+.sit{margin-bottom:10px;padding:12px 16px}
+.sit p{font-size:18px;font-weight:700;margin-bottom:6px}
+.sit .opt{font-size:15.5px;padding:6px 12px;margin:0 6px 5px 0;display:inline-block;border-width:2px}
+.rules{font-size:18.5px;line-height:1.5}
+.rules li{margin-left:22px}
+.sos{display:inline-block;background:#d62828;color:#fff;font-weight:900;font-size:40px;border-radius:16px;padding:4px 18px;margin-top:10px}
+/* reflection */
+.rbtn{cursor:pointer;text-align:center;padding:18px;transition:transform .2s}
+.rbtn:hover{transform:scale(1.04)}
+.rbtn svg{width:120px;height:120px}
+.rbtn .n{font-size:54px;font-weight:900;color:var(--deep)}
+.rbtn p{font-size:20px;font-weight:700}
+/* final */
+.fw{position:absolute;width:6px;height:6px;border-radius:50%;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+<!-- 1 TITLE -->
+<section class="slide dark" data-n="1">
+ <div class="orn top"></div><div class="orn bot"></div>
+ <div class="sunbig" data-sun="400"></div>
+ <div class="badge35">35<small>ЖЫЛ</small></div>
+ <div style="max-width:700px;margin-top:40px">
+  <div class="tag">16 желтоқсан – Тәуелсіздік күні</div>
+  <h1>Тәуелсіздік –<br>ортақ мақтаныш</h1>
+  <p style="font-size:24px;margin-top:22px;line-height:1.5">Сынып сағаты · 3 «А» сынып<br>«Абай атындағы қазақ орта мектебі МЖДШОБ»<br>Сынып жетекшісі: Мамырбекова Гулшат Даулетовна</p>
+  <button class="btn" style="margin-top:30px;font-size:24px" onclick="go(1)">Саяхатты бастау ➜</button>
+ </div>
+</section>
+
+<!-- 2 HEARTS -->
+<section class="slide" data-n="2">
+ <div class="orn top"></div>
+ <div class="grid" style="grid-template-columns:1fr 520px;align-items:start">
+  <div>
+   <div class="tag">І кезең · 5 минут</div>
+   <h2>Жүрегімде – Қазақстан!</h2>
+   <div class="card" style="font-size:21px;line-height:1.45;margin-bottom:18px">
+    🎵 <b>Мемлекеттік Гимн.</b> Орнымыздан тұрамыз, оң қолымызды жүрекке қоямыз.
+   </div>
+   <p style="font-size:21px;font-weight:700;margin-bottom:10px">«Қазақстан – менің ...» деп жылы сөз айт:</p>
+   <div style="display:flex;gap:10px">
+    <input id="hword" class="txt" placeholder="мысалы: үйім" maxlength="22">
+    <button class="btn" onclick="addHeart()">❤ Қосу</button>
+   </div>
+   <div class="words" id="hwords"></div>
+  </div>
+  <div>
+   <div class="heartbox" id="hbox"></div>
+   <p class="score" style="text-align:center" id="hcount">0 / 15 жүрек</p>
+  </div>
+ </div>
+</section>
+
+<!-- 3 QUOTE -->
+<section class="slide dark" data-n="3">
+ <div class="orn top"></div><div class="orn bot"></div>
+ <div style="text-align:center;margin-top:30px">
+  <div class="tag">Сынып сағатының дәйексөзі</div>
+  <p style="font-size:66px;font-weight:900;line-height:1.15;margin:30px 0 18px;text-shadow:0 3px 12px rgba(0,0,0,.2)">«Отан үшін отқа түс –<br>күймейсің»</p>
+  <p style="font-size:28px;color:var(--gold);font-weight:800">Бауыржан Момышұлы</p>
+  <div style="display:flex;gap:20px;justify-content:center;margin-top:44px">
+   <div class="card" style="color:var(--navy);width:330px"><b style="font-size:22px;color:var(--deep)">Құндылық</b><p style="font-size:19px;margin-top:6px">Тәуелсіздік және отаншылдық</p></div>
+   <div class="card" style="color:var(--navy);width:330px"><b style="font-size:22px;color:var(--deep)">Құндылық</b><p style="font-size:19px;margin-top:6px">Бірлік және ынтымақ</p></div>
+   <div class="card" style="color:var(--navy);width:330px"><b style="font-size:22px;color:var(--deep)">Бағдарлама</b><p style="font-size:19px;margin-top:6px">«Адал азамат»</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 4-6 JOURNEY -->
+<section class="slide journey" data-n="4">
+ <div class="orn top"></div>
+ <div class="tag">ІІ кезең · Тәуелсіздікке саяхат</div>
+ <div class="train"></div>
+ <div class="grid" style="grid-template-columns:1fr 1fr">
+  <div class="flip" data-st="0"><div class="in">
+   <div class="face front"><div class="yr">1986</div><div class="nm">Желтоқсан оқиғасы</div><div class="hint">👆 Ашу үшін бас</div></div>
+   <div class="face back"><h3>1986 жыл, желтоқсан</h3>Алматы қаласында көп жас жігіттер мен қыздар алаңға шықты. Олар өз халқының құқығын, ана тілін, әділдікті қорғады. Бұл – тәуелсіздік жолындағы алғашқы батыл қадамдардың бірі.
+   <div class="q" onclick="event.stopPropagation();this.classList.add('show')"><b>Сұрақ:</b> Желтоқсан оқиғасы қай қалада болды? <span class="ans">Алматыда</span></div></div>
+  </div></div>
+  <div class="flip" data-st="1"><div class="in">
+   <div class="face front"><div class="yr">1991</div><div class="nm">16 желтоқсан – Тәуелсіздік күні</div><div class="hint">👆 Ашу үшін бас</div></div>
+   <div class="face back"><h3>1991 жыл, 16 желтоқсан</h3>«Қазақстан Республикасының мемлекеттік тәуелсіздігі туралы» Конституциялық заң қабылданды. Қазақстан өз заңы, өз шешімі бар еркін ел болды.
+   <div class="q" onclick="event.stopPropagation();this.classList.add('show')"><b>Сұрақ:</b> Тәуелсіздік күнін қай күні тойлаймыз? <span class="ans">16 желтоқсанда</span></div></div>
+  </div></div>
+ </div>
+</section>
+
+<section class="slide journey" data-n="5">
+ <div class="orn top"></div>
+ <div class="tag">ІІ кезең · Тәуелсіздікке саяхат</div>
+ <div class="train"></div>
+ <div class="grid" style="grid-template-columns:1fr 1fr">
+  <div class="flip" data-st="2"><div class="in">
+   <div class="face front"><div class="yr">1992</div><div class="nm">Мемлекеттік рәміздер</div><div class="hint">👆 Ашу үшін бас</div></div>
+   <div class="face back" style="font-size:19px"><h3>1992 жыл, 4 маусым</h3>Еліміздің Туы мен Елтаңбасы қабылданды. Туды суретші Шәкен Ниязбеков жасаған. Елтаңбаның авторлары – Жандарбек Мәлібеков пен Шот-Аман Уәлиханов. «Менің Қазақстаным» әні 2006 жылдан бері – еліміздің Гимні.
+   <div class="q" onclick="event.stopPropagation();this.classList.add('show')"><b>Сұрақ:</b> Еліміздің неше мемлекеттік рәмізі бар? <span class="ans">Үш: Ту, Елтаңба, Гимн</span></div></div>
+  </div></div>
+  <div class="flip" data-st="3"><div class="in">
+   <div class="face front"><div class="yr">1993</div><div class="nm">Ұлттық валюта – теңге</div><div class="hint">👆 Ашу үшін бас</div></div>
+   <div class="face back"><h3>1993 жыл, 15 қараша</h3>Еліміздің өз ақшасы – теңге айналымға енді. Өз ақшасы бар ел – өз шаруасын өзі жүргізетін ел.
+   <div class="q" onclick="event.stopPropagation();this.classList.add('show')"><b>Сұрақ:</b> Еліміздің ақшасы қалай аталады? <span class="ans">Теңге</span></div></div>
+  </div></div>
+ </div>
+</section>
+
+<section class="slide journey" data-n="6">
+ <div class="orn top"></div>
+ <div class="tag">ІІ кезең · Тәуелсіздікке саяхат</div>
+ <div class="train"></div>
+ <div class="grid" style="grid-template-columns:1fr 1fr">
+  <div class="flip" data-st="4"><div class="in">
+   <div class="face front"><div class="yr" style="font-size:70px">🏆</div><div class="nm">Тәуелсіз Қазақстанның жетістіктері</div><div class="hint">👆 Ашу үшін бас</div></div>
+   <div class="face back" style="font-size:18px"><h3>Еліміз биікке жетті</h3>• Есіл жағасында жаңа елорда – Астана салынды, символы – Бәйтерек.<br>• Семей ядролық полигоны жабылып, Қазақстан бейбітшілікті таңдады.<br>• Ғарышкерлеріміз ғарышқа ұшты, спортшыларымыз әлем чемпиондары атанды.<br>• 2017 жылы Астанада «ЭКСПО» көрмесі өтті.<br>• Бір шаңырақ астында жүзден астам ұлт пен ұлыс тату тұрады.
+   <div class="q" onclick="event.stopPropagation();this.classList.add('show')"><b>Сұрақ:</b> Астананың символы қандай ғимарат? <span class="ans">Бәйтерек</span></div></div>
+  </div></div>
+  <div class="flip" data-st="5"><div class="in">
+   <div class="face front" style="background:linear-gradient(150deg,#FEC50C,#E09500);color:var(--navy)"><div class="yr" style="color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.15)">2026</div><div class="nm">Тәуелсіздікке – 35 жыл!</div><div class="hint">👆 Ашу үшін бас</div></div>
+   <div class="face back"><h3>Биыл еліміз 35 жаста!</h3>Адам үшін 35 жас – күш-қуаты толысқан, ең белсенді шағы. Еліміз де дәл осындай: жас әрі қуатты. Ал оның болашағы – сендердің қолдарыңда!
+   <div class="q" onclick="event.stopPropagation();this.classList.add('show')"><b>Есепте:</b> 1991 + 35 = ? <span class="ans">2026</span></div></div>
+  </div></div>
+ </div>
+</section>
+
+<!-- 7 SYMBOLS -->
+<section class="slide" data-n="7">
+ <div class="orn top"></div>
+ <div class="tag">Мемлекеттік рәміздер</div>
+ <h2>Рәміздер сыры <span style="font-size:20px;color:#5c8b9b">(суретті бас)</span></h2>
+ <div class="grid" style="grid-template-columns:1.25fr 1fr 1fr">
+  <div class="card sym" onclick="tog(this)"><div class="pic" id="pFlag"></div><h3>Ту</h3>
+   <div class="mean">🔹 <b>Көгілдір түс</b> – ашық аспан, бейбітшілік, адалдық<br>☀ <b>Күн</b> – өмір, молшылық, жылулық<br>🦅 <b>Қыран</b> – еркіндік, биік мақсат<br>〰 <b>Ою-өрнек</b> – халқымыздың өнері</div></div>
+  <div class="card sym" onclick="tog(this)"><div class="pic" id="pEmb"></div><h3>Елтаңба</h3>
+   <div class="mean">⭕ <b>Шаңырақ</b> – ортақ үй, бірлік, береке<br>🐎 <b>Қанатты тұлпарлар</b> – батырлық, елді қорғау<br>⭐ <b>Жұлдыз</b> – әлемге ашық, достыққа дайын ел</div></div>
+  <div class="card sym" onclick="tog(this)"><div class="pic"><svg viewBox="0 0 200 200" width="190" height="190"><circle cx="100" cy="100" r="90" fill="#00AFCA"/><circle cx="100" cy="100" r="80" fill="none" stroke="#FEC50C" stroke-width="5"/><g fill="#FEC50C"><ellipse cx="78" cy="138" rx="18" ry="13" transform="rotate(-20 78 138)"/><ellipse cx="132" cy="122" rx="18" ry="13" transform="rotate(-20 132 122)"/><rect x="91" y="56" width="7" height="82"/><rect x="145" y="40" width="7" height="82"/><path d="M91 56 L152 40 L152 58 L91 74Z"/></g></svg></div><h3>Гимн</h3>
+   <div class="mean">🎵 «Менің Қазақстаным» – елдің салтанатты әні.<br>🙋 Гимн орындалғанда орнымыздан тұрып, оң қолды жүрекке қоямыз, үнсіз әрі құрметпен тыңдаймыз немесе бірге орындаймыз.</div></div>
+ </div>
+</section>
+
+<!-- 8 GROUPS -->
+<section class="slide" data-n="8">
+ <div class="orn top"></div>
+ <div style="display:flex;justify-content:space-between;align-items:flex-start">
+  <div><div class="tag">ІІІ кезең · 10 минут</div><h2>«Тәуелсіз елдің ұландары»</h2></div>
+  <div class="card" style="text-align:center;padding:10px 22px">
+   <div class="timer" id="tmr">06:00</div>
+   <div style="display:flex;gap:8px;justify-content:center">
+    <button class="btn blue" onclick="tStart()">▶</button><button class="btn white" onclick="tPause()">❚❚</button>
+    <button class="btn white" onclick="tSet(360)">6′</button><button class="btn white" onclick="tSet(80)">1′20″</button>
+   </div>
+  </div>
+ </div>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:4px">
+  <div class="card grp" style="border-color:var(--blue)"><div class="ic" id="gi1"></div><h3>1-топ «Қыран»</h3><p><b>Кластер:</b> «Тәуелсіз Қазақстан». Ортаға тақырыпты жаз, кемінде 6 тармақ тарт: рәміздер, елорда, ана тілі, теңге, мерекелер, бірлік... Әр тармаққа мысал жаз немесе сурет сал.</p></div>
+  <div class="card grp" style="border-color:var(--gold)"><div class="ic" id="gi2"></div><h3>2-топ «Тұлпар»</h3><p><b>Рәміздер сыры:</b> Ту, Елтаңба, Гимн суреттерін 8 мағына карточкасымен сәйкестендір. Гимн орындалғандағы ережені айт.</p></div>
+  <div class="card grp" style="border-color:#7ecbdc"><div class="ic" id="gi3"></div><h3>3-топ «Шаңырақ»</h3><p><b>Постер:</b> «Мен елімнің болашағымын». 10–15 жылдан кейінгі өзіңді сал, мамандығыңды және елге пайдаңды айт. Постерге ұран жаз.</p></div>
+ </div>
+ <p style="font-size:18px;margin-top:16px;text-align:center"><b>Бағалау:</b> «Екі жұлдыз, бір тілек» ⭐⭐💬 · Әр мүше қорғауға қатысады</p>
+</section>
+
+<!-- 9 PLACES -->
+<section class="slide" data-n="9">
+ <div class="orn top"></div>
+ <div class="tag">Туған жердің көркі</div>
+ <h2>Қазақстанның көрікті жерлері <span style="font-size:20px;color:#5c8b9b">(суретті бас)</span></h2>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:16px" id="places"></div>
+</section>
+
+<!-- 10 RULES -->
+<section class="slide dark" data-n="10">
+ <div class="orn top"></div><div class="orn bot"></div>
+ <div class="grid" style="grid-template-columns:1fr 380px;align-items:center;margin-top:20px">
+  <div>
+   <div class="tag">ІV кезең · 8 минут</div>
+   <h2 style="font-size:46px">«Тәуелсіздіктің алтын кілті»</h2>
+   <ol style="font-size:22px;line-height:1.55;margin-left:28px">
+    <li>15 сұрақ, 6 түрлі тапсырма. Әр оқушы кезекпен бір сұраққа жауап береді.</li>
+    <li>Жауапқа 20 секунд. Қиналсаң – «топ көмегі» (бір рет).</li>
+    <li>Әр дұрыс жауап – күнге бір <b style="color:var(--gold)">алтын сәуле</b>.</li>
+    <li>15 сәуле жинасақ – <b style="color:var(--gold)">«Бірлік күні»</b> жанады!</li>
+   </ol>
+   <button class="btn" style="margin-top:26px;font-size:26px" onclick="go(10);gStart()">🔑 Ойынды бастау</button>
+  </div>
+  <div style="text-align:center"><div data-sun="340" style="width:340px;height:340px;margin:auto;animation:glow 2s infinite"></div></div>
+ </div>
+</section>
+
+<!-- 11 GAME -->
+<section class="slide" data-n="11">
+ <div class="orn top"></div>
+ <div class="gwrap">
+  <div>
+   <div style="display:flex;justify-content:space-between;align-items:center">
+    <span class="qtype" id="gtype"></span><span class="score" id="gnum"></span>
+   </div>
+   <div class="qtext" id="gq"></div>
+   <div class="letters" id="glet"></div>
+   <div class="opts" id="gopts"></div>
+   <div class="fb" id="gfb"></div>
+   <div style="display:flex;gap:12px;margin-top:6px">
+    <button class="btn blue" id="gnext" onclick="gNext()" style="visibility:hidden">Келесі сұрақ ➜</button>
+    <span class="score" id="gtime" style="align-self:center"></span>
+   </div>
+  </div>
+  <div class="sunbox">
+   <svg viewBox="-160 -160 320 320" id="gsun"></svg>
+   <div class="score" id="gscore">0 / 15 сәуле</div>
+   <button class="btn white" style="margin-top:12px;font-size:16px" onclick="gStart()">↺ Қайта бастау</button>
+  </div>
+ </div>
+ <div id="gend">
+  <div id="gendsun" style="width:300px;height:300px;animation:spin 30s linear infinite"></div>
+  <h2 id="gendt"></h2>
+  <p style="font-size:26px;max-width:800px" id="gendp"></p>
+  <div style="display:flex;gap:14px;margin-top:22px">
+   <button class="btn" id="gfill" onclick="gFill()">☀ Күнді бірге толықтырайық</button>
+   <button class="btn white" onclick="gStart()">↺ Қайта ойнау</button>
+   <button class="btn blue" onclick="go(11)">Келесі слайд ➜</button>
+  </div>
+ </div>
+</section>
+
+<!-- 12 TREE -->
+<section class="slide" data-n="12">
+ <div class="orn top"></div>
+ <div class="grid" style="grid-template-columns:470px 1fr">
+  <div>
+   <div class="tag">V кезең · 5 минут</div>
+   <h2>«Болашаққа аманат»</h2>
+   <div class="card" style="font-size:19px;line-height:1.6">
+    Мен Қазақстанды мақтан тұтамын, себебі...<br>Менің елімнің болашағы...<br>Отаным үшін мен...<br>Тәуелсіз елдің баласы ретінде мен...
+   </div>
+   <p style="font-size:20px;font-weight:700;margin:16px 0 8px">Еліңе тілегіңді жаз да, ағашқа іл:</p>
+   <input id="wish" class="txt" style="width:100%" maxlength="60" placeholder="Елім аман болсын!">
+   <button class="btn" style="margin-top:10px" onclick="addLeaf()">🍃 Ағашқа ілу</button>
+   <span class="score" id="lcount" style="margin-left:12px">0 тілек</span>
+  </div>
+  <div style="position:relative;height:580px" id="tree"></div>
+ </div>
+</section>
+
+<!-- 13 SAFETY -->
+<section class="slide" data-n="13">
+ <div class="orn top"></div>
+ <div class="tag">VІ кезең · Қауіпсіздік сабағы</div>
+ <h2 style="font-size:32px">Мерекеде және көпшілік орында қауіпсіз бол!</h2>
+ <div class="grid" style="grid-template-columns:400px 1fr;gap:26px">
+  <div class="card rules"><ul>
+   <li>Ересек адамның қасынан алыстама.</li>
+   <li>Ата-анаңның телефон нөмірін жатқа біл.</li>
+   <li>Адассаң – орныңда тұр, полиция қызметкеріне немесе күзетшіге жүгін.</li>
+   <li>Бейтаныс адамға еріп кетпе.</li>
+   <li>Петарда мен отшашуды ұстама.</li>
+   <li>Көктайғақта жүгірме, жылы киін.</li></ul>
+   <div style="text-align:center">Қауіп төнсе: <span class="sos">112</span></div>
+  </div>
+  <div id="sits"></div>
+ </div>
+</section>
+
+<!-- 14 REFLECTION -->
+<section class="slide" data-n="14">
+ <div class="orn top"></div>
+ <div class="tag">VІІ кезең · Рефлексия</div>
+ <h2>«Тәуелсіздік шаңырағы»</h2>
+ <p style="font-size:21px;margin:-6px 0 22px">Өз белгіңді таңда және бір сөйлеммен түсіндір:</p>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card rbtn" onclick="refl(0)"><div id="r0"></div><div class="n" id="rn0">0</div><p>☀ Күн – бүгін мен жаңа мәлімет білдім</p></div>
+  <div class="card rbtn" onclick="refl(1)"><div id="r1"></div><div class="n" id="rn1">0</div><p>🦅 Қыран – мен өз елімді мақтан тұтамын</p></div>
+  <div class="card rbtn" onclick="refl(2)"><div id="r2"></div><div class="n" id="rn2">0</div><p>⭕ Шаңырақ – мен елімнің бірлігіне үлес қосамын</p></div>
+ </div>
+ <p style="text-align:center;margin-top:16px"><button class="btn white" style="font-size:15px" onclick="rReset()">↺ Нөлдеу</button></p>
+</section>
+
+<!-- 15 FINAL -->
+<section class="slide dark" data-n="15">
+ <div class="orn top"></div><div class="orn bot"></div>
+ <div id="fwbox" style="position:absolute;inset:0;pointer-events:none"></div>
+ <div style="text-align:center;margin-top:10px;position:relative">
+  <div id="finFlag" style="width:360px;margin:0 auto 16px;animation:float 3s ease-in-out infinite"></div>
+  <h1 style="font-size:58px">Тәуелсіздік – ортақ мақтаныш!</h1>
+  <p style="font-size:25px;margin:16px auto 0;max-width:960px;line-height:1.45">Жақсы оқу, ана тілде таза сөйлеу, үлкенді сыйлап, кішіге қамқор болу – Отанға жасалған қызмет. «Бірлік күніміз» жүректеріңде мәңгі сөнбесін!</p>
+  <p style="font-size:30px;color:var(--gold);font-weight:900;margin-top:18px">Тәуелсіздік күні құтты болсын!</p>
+  <p style="font-size:18px;margin-top:8px;opacity:.9">🏅 «Тәуелсіз елдің жас патриоты» сертификаттарын табыстау</p>
+  <button class="btn" style="margin-top:14px" onclick="fireworks()">🎆 Мерекелік салют</button>
+ </div>
+</section>
+
+<div id="nav"><button id="snd" onclick="toggleSnd()" title="Дыбыс">🔊</button><button onclick="go(cur-1)" title="Артқа">‹</button><span id="count">1 / 15</span><button onclick="go(cur+1)" title="Алға">›</button><button onclick="fs()" title="Толық экран">⛶</button></div>
+<div id="prog"></div>
+</div></div>
+
+<script>
+/* ---------- SVG builders ---------- */
+const G='#FEC50C',B='#00AFCA';
+function rays(n,r1,r2,w,cls){let s='';for(let i=0;i<n;i++){const a=i*2*Math.PI/n,a1=a-w,a2=a+w;
+ s+=`<path class="${cls||''}" d="M${(r1*Math.cos(a1)).toFixed(1)},${(r1*Math.sin(a1)).toFixed(1)} L${(r2*Math.cos(a)).toFixed(1)},${(r2*Math.sin(a)).toFixed(1)} L${(r1*Math.cos(a2)).toFixed(1)},${(r1*Math.sin(a2)).toFixed(1)}Z" ${cls?'':'fill="'+G+'"'}/>`}return s}
+function sunSVG(){return `<svg viewBox="-110 -110 220 220" width="100%" height="100%"><circle r="58" fill="${G}" opacity=".25"/>${rays(32,52,104,.06)}<circle r="46" fill="${G}"/><circle r="38" fill="#FFD84A"/></svg>`}
+const EAGLE=`<g fill="${G}"><path d="M0,-6 C-14,-20 -40,-30 -96,-22 C-80,-16 -70,-12 -62,-9 C-76,-6 -84,-1 -90,6 C-74,3 -62,3 -52,4 C-62,8 -68,13 -72,19 C-50,11 -28,8 -8,10Z"/><path d="M0,-6 C14,-20 40,-30 96,-22 C80,-16 70,-12 62,-9 C76,-6 84,-1 90,6 C74,3 62,3 52,4 C62,8 68,13 72,19 C50,11 28,8 8,10Z"/><path d="M-7,-8 C-8,4 -6,16 -12,28 L0,22 L12,28 C6,16 8,4 7,-8 C5,-16 -5,-16 -7,-8Z"/><circle cx="0" cy="-14" r="5.5"/><path d="M4,-15 L10,-12 L4,-10Z"/></g>`;
+function ornCell(c){return `<path d="M17,30 C17,18 6,16 6,9 C6,3 13,2 14,7 C15,11 10,12 10,9 M17,30 C17,18 28,16 28,9 C28,3 21,2 20,7 C19,11 24,12 24,9 M17,30 L17,22" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`}
+function flagSVG(){let o='';for(let i=0;i<10;i++){o+=`<g transform="translate(4,${i*30+2}) scale(.5,.9)">`+ornCell(G)+`</g>`}
+ return `<svg viewBox="0 0 600 300" width="100%"><rect width="600" height="300" fill="${B}"/>${o}<g transform="translate(320,112)">${rays(32,34,62,.055)}<circle r="30" fill="${G}"/></g><g transform="translate(320,205) scale(1.25)">${EAGLE}</g></svg>`}
+function emblemSVG(){let uyk='';for(let i=0;i<24;i++){const a=i*Math.PI/12;uyk+=`<line x1="${(40*Math.cos(a)).toFixed(1)}" y1="${(40*Math.sin(a)).toFixed(1)}" x2="${(70*Math.cos(a)).toFixed(1)}" y2="${(70*Math.sin(a)).toFixed(1)}" stroke="${G}" stroke-width="3"/>`}
+ const wing=`<path d="M-72,30 C-110,10 -118,-40 -96,-78 C-92,-50 -84,-36 -74,-28 C-90,-50 -88,-74 -70,-92 C-70,-66 -64,-50 -56,-42 C-62,-62 -54,-80 -40,-90 C-44,-62 -36,-46 -28,-40Z" fill="${G}"/><path d="M-60,40 C-70,30 -78,14 -76,0 L-66,-8 C-60,-14 -52,-10 -54,-2 C-56,10 -52,24 -44,34Z" fill="${G}"/>`;
+ return `<svg viewBox="-125 -125 250 250" width="100%" height="100%"><circle r="118" fill="${G}"/><circle r="110" fill="${B}"/>${uyk}<circle r="40" fill="none" stroke="${G}" stroke-width="6"/><circle r="28" fill="none" stroke="${G}" stroke-width="3"/><line x1="-28" y1="0" x2="28" y2="0" stroke="${G}" stroke-width="3"/><line x1="0" y1="-28" x2="0" y2="28" stroke="${G}" stroke-width="3"/><line x1="-20" y1="-20" x2="20" y2="20" stroke="${G}" stroke-width="3"/><line x1="20" y1="-20" x2="-20" y2="20" stroke="${G}" stroke-width="3"/>${wing}<g transform="scale(-1,1)">${wing}</g><path d="M0,-104 L6,-88 L23,-88 L9,-78 L14,-62 L0,-72 L-14,-62 L-9,-78 L-23,-88 L-6,-88Z" fill="${G}"/><path id="arc" d="M-80,40 A90,90 0 0 0 80,40" fill="none"/><text font-size="19" font-weight="900" fill="${G}" letter-spacing="2" font-family="Arial"><textPath href="#arc" startOffset="50%" text-anchor="middle">QAZAQSTAN</textPath></text></svg>`}
+const PL={
+ bayterek:`<svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><rect width="300" height="170" fill="#9fe3f0"/><rect y="140" width="300" height="30" fill="#d9eef3"/><path d="M138,140 L144,62 L130,46 L150,58 L170,46 L156,62 L162,140Z" fill="#fff" stroke="#9cc" stroke-width="1"/><circle cx="150" cy="38" r="20" fill="${G}"/><circle cx="144" cy="32" r="6" fill="#fff6c0"/><rect x="40" y="96" width="34" height="44" fill="#cfe6ee"/><rect x="226" y="86" width="30" height="54" fill="#cfe6ee"/><rect x="200" y="110" width="20" height="30" fill="#bfe0ea"/></svg>`,
+ khan:`<svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><rect width="300" height="170" fill="#ffd9a8"/><rect y="140" width="300" height="30" fill="#c9d6dc"/><path d="M80,140 Q150,0 160,8 Q170,0 230,140Z" fill="#e8f2f5" stroke="#9bb" /><path d="M160,8 L120,140 M160,8 L200,140 M160,8 L160,140" stroke="#b5c9cf"/><circle cx="60" cy="40" r="16" fill="${G}"/></svg>`,
+ charyn:`<svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><rect width="300" height="170" fill="#ffe2b8"/><path d="M0,60 L40,50 L60,70 L90,40 L120,64 L120,170 L0,170Z" fill="#c4572a"/><path d="M180,170 L180,58 L210,40 L240,62 L270,46 L300,58 L300,170Z" fill="#b2471f"/><path d="M0,100 L120,96 M180,92 L300,96 M0,130 L120,126 M180,124 L300,128" stroke="#e48a55" stroke-width="5"/><path d="M120,170 C140,140 160,150 180,170Z" fill="#3fa9c9"/></svg>`,
+ kolsai:`<svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><rect width="300" height="170" fill="#bde9f7"/><path d="M0,100 L70,30 L120,80 L170,20 L240,90 L300,50 L300,120 L0,120Z" fill="#7d9aa8"/><path d="M60,40 L70,30 L80,40Z M162,28 L170,20 L178,28Z" fill="#fff"/><rect y="112" width="300" height="58" fill="#1f8fb3"/>${[20,45,70,230,255,280].map(x=>`<path d="M${x},128 L${x-12},128 L${x},78 L${x+12},128Z" fill="#1d5e3a"/>`).join('')}</svg>`,
+ burabay:`<svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><rect width="300" height="170" fill="#cfeefa"/><path d="M90,120 C95,80 110,50 125,40 C140,36 150,60 160,70 C175,60 190,80 205,120Z" fill="#9b8f86"/><path d="M0,120 C40,100 60,110 90,120 L0,120Z M205,120 C240,96 270,100 300,110 L300,120Z" fill="#2f7d4f"/><rect y="118" width="300" height="52" fill="#3b9cc4"/><ellipse cx="150" cy="140" rx="10" ry="6" fill="#9b8f86"/></svg>`,
+ yasawi:`<svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><rect width="300" height="170" fill="#ffeccc"/><rect y="146" width="300" height="24" fill="#e6cfa4"/><rect x="70" y="80" width="170" height="66" fill="#c9a676"/><rect x="62" y="60" width="44" height="86" fill="#b8925e"/><path d="M118,146 L118,110 Q130,94 142,110 L142,146Z" fill="#7a5a33"/><path d="M160,80 Q190,22 220,80Z" fill="#1d7fb8"/><rect x="186" y="44" width="4" height="12" fill="${G}"/><path d="M110,80 Q130,50 150,80Z" fill="#2b9bd0"/></svg>`
+};
+const PLACES=[['bayterek','Бәйтерек, Астана','Елордадағы биіктігі 97 метрлік монумент. Биіктігі 1997 жылы астананың Ақмолаға көшкенін еске салады. Төбесінде алтын түсті шар бар.'],
+ ['khan','«Хан Шатыр», Астана','Киіз үй шатыры пішінді алып ғимарат. Ішінде қыста да жылы жағажай бар.'],
+ ['charyn','Шарын шатқалы','Алматы облысындағы қызыл жартасты шатқал. Ондағы «Қамалдар аңғары» ертегідегі сарайларға ұқсайды.'],
+ ['kolsai','Көлсай көлдері','Тянь-Шань тауларындағы үш көл. Оларды «Тянь-Шань маржаны» деп атайды.'],
+ ['burabay','Бурабай','Ақмола облысындағы көлдер мен қарағайлы орман. Мұнда аңызға айналған Оқжетпес жартасы бар.'],
+ ['yasawi','Қожа Ахмет Ясауи кесенесі','Түркістан қаласындағы көне сәулет ескерткіші. ЮНЕСКО-ның Бүкіләлемдік мұра тізіміне енген.']];
+
+/* ---------- sound ---------- */
+let AC=null,sound=true;
+function tone(f,t,d,type,v){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,AC.currentTime+t);g.gain.linearRampToValueAtTime(v||.25,AC.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+d);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+d+.05)}catch(e){}}
+const sOk=()=>{[523,659,784,1046].forEach((f,i)=>tone(f,i*.09,.3,'triangle'))};
+const sNo=()=>{tone(220,0,.25,'sawtooth',.15);tone(180,.18,.35,'sawtooth',.15)};
+const sClick=()=>tone(880,0,.08,'sine',.12);
+const sWin=()=>{[523,659,784,659,784,1046,1318].forEach((f,i)=>tone(f,i*.13,.4,'triangle'))};
+function toggleSnd(){sound=!sound;document.getElementById('snd').textContent=sound?'🔊':'🔇'}
+
+/* ---------- navigation ---------- */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+function go(i){if(i<0||i>=slides.length)return;slides.forEach((s,k)=>{s.classList.toggle('active',k===i);s.classList.toggle('prev',k<i)});cur=i;
+ document.getElementById('count').textContent=(i+1)+' / '+slides.length;document.getElementById('prog').style.width=((i+1)/slides.length*100)+'%';sClick();
+ if(i===14)setTimeout(fireworks,700)}
+function fs(){const d=document.documentElement;if(!document.fullscreenElement){(d.requestFullscreen||d.webkitRequestFullscreen).call(d)}else{document.exitFullscreen()}}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Enter'){e.target.id==='hword'?addHeart():addLeaf()}return}
+ if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key))go(cur-1);else if(e.key==='f'||e.key==='F'||e.key==='а'||e.key==='А')fs();else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1)});
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);document.getElementById('stage').style.transform=`scale(${s})`}
+addEventListener('resize',fit);
+function tog(el){el.classList.toggle('open');sClick()}
+
+/* ---------- hearts ---------- */
+const HP=[[230,10],[150,0],[310,0],[80,40],[380,40],[30,110],[430,110],[40,190],[420,190],[100,260],[360,260],[160,320],[300,320],[230,370],[230,180]];
+const heartSVG=c=>`<svg viewBox="0 0 32 30"><path d="M16,29 C6,21 0,15 0,8.5 C0,3.5 4,0 8.5,0 C12,0 14.5,2 16,4.5 C17.5,2 20,0 23.5,0 C28,0 32,3.5 32,8.5 C32,15 26,21 16,29Z" fill="${c}"/></svg>`;
+let hN=0;
+function initHearts(){const b=document.getElementById('hbox');b.innerHTML=HP.map(p=>`<div class="hslot" style="left:${p[0]}px;top:${p[1]}px">${heartSVG('#d7ecf2')}</div>`).join('')}
+function addHeart(){const inp=document.getElementById('hword');const w=inp.value.trim();if(hN>=15)return;const sl=document.querySelectorAll('.hslot')[hN];
+ sl.innerHTML=heartSVG(hN%2?'#e63950':'#FEC50C');sl.classList.add('on');hN++;
+ if(w){const s=document.createElement('span');s.textContent='Қазақстан – менің '+w+'!';document.getElementById('hwords').appendChild(s)}
+ inp.value='';document.getElementById('hcount').textContent=hN+' / 15 жүрек';hN===15?sWin():sOk()}
+
+/* ---------- journey ---------- */
+const ST=['1986','1991','1992','1993','Жетістік','2026'];const seen=new Set();
+function drawTrain(){document.querySelectorAll('.train').forEach(t=>{t.innerHTML=ST.map((s,i)=>`<div class="st ${seen.has(i)?'done':''}">${i===Math.max(-1,...seen)?'🚂 ':''}${s}</div>`).join('')})}
+document.querySelectorAll('.flip').forEach(f=>f.addEventListener('click',()=>{f.classList.toggle('open');seen.add(+f.dataset.st);drawTrain();sClick()}));
+
+/* ---------- timer ---------- */
+let tLeft=360,tInt=null;
+function tShow(){const m=String(Math.floor(tLeft/60)).padStart(2,'0'),s=String(tLeft%60).padStart(2,'0');const el=document.getElementById('tmr');el.textContent=m+':'+s;el.classList.toggle('end',tLeft===0)}
+function tStart(){if(tInt)return;if(tLeft===0)return;tInt=setInterval(()=>{tLeft--;tShow();if(tLeft<=5&&tLeft>0)tone(660,0,.1);if(tLeft<=0){clearInterval(tInt);tInt=null;sWin()}},1000);sClick()}
+function tPause(){clearInterval(tInt);tInt=null}
+function tSet(n){tPause();tLeft=n;tShow()}
+
+/* ---------- game ---------- */
+const P={flag:()=>flagSVG(),emb:()=>`<div style="height:150px">${emblemSVG()}</div>`,bay:()=>PL.bayterek,char:()=>PL.charyn,kol:()=>PL.kolsai};
+const Q=[
+ {t:'Дұрыс жауапты таңда',q:'Қазақстан тәуелсіздігін қай күні жариялады?',o:['25 қазан','16 желтоқсан','1 мамыр'],a:1},
+ {t:'Дұрыс жауапты таңда',q:'Қазақстанның елордасы қай қала?',o:['Алматы','Шымкент','Астана'],a:2},
+ {t:'Дұрыс жауапты таңда',q:'Қазақстанның ұлттық валютасы қалай аталады?',o:['Теңге','Сом','Рубль'],a:0},
+ {t:'Сурет пен атауды сәйкестендір',q:'Мемлекеттік Туды көрсет.',p:['emb','flag','bay'],a:1},
+ {t:'Сурет пен атауды сәйкестендір',q:'Мемлекеттік Елтаңбаны көрсет.',p:['flag','bay','emb'],a:2},
+ {t:'Сурет пен атауды сәйкестендір',q:'Астанадағы Бәйтерек монументін көрсет.',p:['bay','char','kol'],a:0},
+ {t:'Мақалды жалғастыр',q:'Отан – оттан да ...',o:['ыстық','суық','жарық'],a:0},
+ {t:'Мақалды жалғастыр',q:'Бірлік бар жерде – ...',o:['ұйқы бар','тірлік бар','ойын бар'],a:1},
+ {t:'Мақалды жалғастыр',q:'Туған жерге ...',o:['үйіңді жап','қолыңды сілт','туыңды тік'],a:2},
+ {t:'Тарихи датаны анықта',q:'Мемлекеттік Ту мен Елтаңба қай жылы қабылданды?',o:['1986','1992','2006'],a:1},
+ {t:'Тарихи датаны анықта',q:'Теңге қай жылы айналымға енді?',o:['1993','1991','1997'],a:0},
+ {t:'Жасырын сөзді тап',q:'Әріптерді ретте! Туымызда күннің астында қалықтайды.',l:'НЫРҚА',o:['НАРЫҚ','ҚЫРАН','ҚАРЫН'],a:1},
+ {t:'Жасырын сөзді тап',q:'Әріптерді ретте! Елтаңбамыздың ортасында, ортақ үйдің белгісі.',l:'ҚАЫҢРША',o:['ҚАРЫШАҢ','АҚШАРЫҢ','ШАҢЫРАҚ'],a:2},
+ {t:'Дұрыс немесе бұрыс',q:'Қазақстан Туының түсі – қызыл.',o:['✔ Дұрыс','✘ Бұрыс'],a:1,ex:'Туымыз – көгілдір!'},
+ {t:'Дұрыс немесе бұрыс',q:'2026 жылы Қазақстан Тәуелсіздігіне 35 жыл толды.',o:['✔ Дұрыс','✘ Бұрыс'],a:0,ex:'1991 + 35 = 2026'}];
+let gi=0,gs=0,glock=false,gT=null,gSec=20;
+function sunGame(){const s=document.getElementById('gsun');let r='';for(let i=0;i<15;i++){const a=(i*24-90)*Math.PI/180,w=.17,r1=62,r2=150;
+ r+=`<path class="ray" id="ray${i}" d="M${(r1*Math.cos(a-w)).toFixed(1)},${(r1*Math.sin(a-w)).toFixed(1)} L${(r2*Math.cos(a)).toFixed(1)},${(r2*Math.sin(a)).toFixed(1)} L${(r1*Math.cos(a+w)).toFixed(1)},${(r1*Math.sin(a+w)).toFixed(1)}Z"/>`}
+ s.innerHTML=r+`<circle r="58" fill="${G}"/><circle r="48" fill="#FFD84A"/><text y="12" text-anchor="middle" font-size="34" font-weight="900" fill="#073B57" id="sunN">0</text>`}
+function gStart(){gi=0;gs=0;sunGame();document.getElementById('gend').classList.remove('show');gShow()}
+function gShow(){glock=false;const q=Q[gi];document.getElementById('gtype').textContent=q.t;document.getElementById('gnum').textContent=(gi+1)+' / 15 сұрақ';
+ document.getElementById('gq').textContent=q.q;document.getElementById('gfb').textContent='';document.getElementById('gnext').style.visibility='hidden';
+ document.getElementById('glet').innerHTML=q.l?[...q.l].map(c=>`<span>${c}</span>`).join(''):'';
+ const o=document.getElementById('gopts');o.className='opts'+(q.p?' pics':'');
+ o.innerHTML=(q.p?q.p.map((k,i)=>`<button class="opt" data-i="${i}">${P[k]()}</button>`):q.o.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`)).join('');
+ o.querySelectorAll('.opt').forEach(b=>b.onclick=()=>gAns(+b.dataset.i,b));
+ clearInterval(gT);gSec=20;tickG();gT=setInterval(()=>{gSec--;tickG();if(gSec<=0){clearInterval(gT)}},1000)}
+function tickG(){document.getElementById('gtime').textContent=gSec>0?'⏱ '+gSec+' с':'⏱ Уақыт бітті – «топ көмегі»!'}
+function gAns(i,b){if(glock)return;glock=true;clearInterval(gT);const q=Q[gi];const all=document.querySelectorAll('#gopts .opt');
+ if(i===q.a){b.classList.add('ok');document.getElementById('ray'+gs).classList.add('lit');gs++;document.getElementById('sunN').textContent=gs;
+  document.getElementById('gfb').innerHTML='<span style="color:#1a8f3a">✨ Жарайсың! Күнге алтын сәуле қосылды!</span>'+(q.ex?' '+q.ex:'');sOk()}
+ else{b.classList.add('no');all[q.a].classList.add('ok');document.getElementById('gfb').innerHTML='<span style="color:#c0392b">Қате емес, тәжірибе! Дұрыс жауап белгіленді.</span>'+(q.ex?' '+q.ex:'');sNo()}
+ document.getElementById('gscore').textContent=gs+' / 15 сәуле';
+ const n=document.getElementById('gnext');n.style.visibility='visible';n.textContent=gi===14?'Нәтижені көру ☀':'Келесі сұрақ ➜'}
+function gNext(){if(gi<14){gi++;gShow()}else gEnd()}
+function gEnd(){const e=document.getElementById('gend');document.getElementById('gendsun').innerHTML=sunSVG();
+ const full=gs===15;document.getElementById('gendt').textContent=full?'☀ «Бірлік күні» жанды!':gs+' алтын сәуле жиналды!';
+ document.getElementById('gendp').textContent=full?'Барлық 15 сәуле – бәріміздің ортақ жеңісіміз! Бірлік бар жерде – тірлік бар!':'Тамаша! Қалған '+(15-gs)+' сәулені бірге толықтырайық – күн бірлікпен жанады!';
+ document.getElementById('gfill').style.display=full?'none':'inline-block';e.classList.add('show');full?(sWin(),fireworks(e)):sOk()}
+function gFill(){for(let i=gs;i<15;i++)document.getElementById('ray'+i).classList.add('lit');gs=15;document.getElementById('sunN').textContent=15;document.getElementById('gscore').textContent='15 / 15 сәуле';gEnd()}
+
+/* ---------- tree ---------- */
+const LP=[[300,40],[180,70],[420,70],[90,130],[510,130],[240,140],[360,150],[40,210],[560,210],[160,215],[440,220],[300,230],[80,290],[520,290],[200,300],[400,300]];let lN=0;
+function initTree(){document.getElementById('tree').innerHTML=`<svg viewBox="0 0 700 580" style="position:absolute;inset:0;width:100%;height:100%"><ellipse cx="350" cy="560" rx="220" ry="18" fill="#cfe9cf"/><path d="M320,560 C330,470 330,420 300,360 C270,320 200,300 150,260 M330,420 C360,380 420,350 520,310 M310,370 C320,300 300,220 290,150 M330,440 C380,400 420,300 420,200 M300,360 C250,330 160,350 90,330" stroke="#8a5a2b" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M320,560 C335,470 345,430 330,400 L360,400 C362,450 370,500 380,560Z" fill="#8a5a2b"/><circle cx="350" cy="200" r="190" fill="#bfe8c0" opacity=".35"/></svg>`;lN=0}
+function addLeaf(){const inp=document.getElementById('wish');let w=inp.value.trim();if(!w)w='Елім аман болсын!';const t=document.getElementById('tree');const p=LP[lN%LP.length];
+ const d=document.createElement('div');d.className='leaf';d.textContent=w;d.style.left=(p[0]+(lN>=LP.length?20:0))+'px';d.style.top=(p[1]+(lN>=LP.length?30:0))+'px';t.appendChild(d);lN++;inp.value='';document.getElementById('lcount').textContent=lN+' тілек';sOk()}
+
+/* ---------- safety ---------- */
+const SIT=[['1. Мерекелік концертте ата-анаңнан адасып қалдың.',['Жылап, жан-жаққа жүгіремін','Орнымда тұрамын немесе полиция қызметкеріне барып, анамның нөмірін айтамын','Үйге жалғыз қайтамын'],1],
+ ['2. Досың жерден жанбай қалған петарда тауып алды.',['Ұстатпай, ересек адамға айтамын','Екеуміз жағып көреміз','Қалтама салып аламын'],0],
+ ['3. Бейтаныс адам: «Жүр, анаңа апарамын, тәтті беремін», – деді.',['Тәттісін алып, еріп кетемін','Үндемей тұра беремін','«Жоқ!» деймін, адам көп жерде қалып, полицияға хабарлаймын'],2]];
+function initSit(){document.getElementById('sits').innerHTML=SIT.map((s,k)=>`<div class="card sit"><p>${s[0]}</p>${s[1].map((o,i)=>`<button class="opt" onclick="sitA(this,${k},${i})">${o}</button>`).join('')}</div>`).join('')}
+function sitA(b,k,i){if(i===SIT[k][2]){b.classList.add('ok');sOk()}else{b.classList.add('no');sNo();setTimeout(()=>b.classList.remove('no'),900)}}
+
+/* ---------- reflection ---------- */
+const RN=[0,0,0];
+function shanSVG(){let u='';for(let i=0;i<16;i++){const a=i*Math.PI/8;u+=`<line x1="${(26*Math.cos(a)).toFixed(1)}" y1="${(26*Math.sin(a)).toFixed(1)}" x2="${(56*Math.cos(a)).toFixed(1)}" y2="${(56*Math.sin(a)).toFixed(1)}" stroke="#a8742c" stroke-width="5"/>`}
+ return `<svg viewBox="-60 -60 120 120"><circle r="58" fill="#fff3cf"/>${u}<circle r="26" fill="none" stroke="#a8742c" stroke-width="7"/><path d="M-18,0 H18 M0,-18 V18 M-13,-13 L13,13 M13,-13 L-13,13" stroke="#a8742c" stroke-width="4"/></svg>`}
+function refl(i){RN[i]++;document.getElementById('rn'+i).textContent=RN[i];sOk()}
+function rReset(){RN.fill(0);[0,1,2].forEach(i=>document.getElementById('rn'+i).textContent=0)}
+
+/* ---------- fireworks ---------- */
+function fireworks(host){const box=(host&&host.nodeType)?host:document.getElementById('fwbox');const cols=['#FEC50C','#fff','#7fe3f3','#ffd84a'];
+ for(let b=0;b<6;b++)setTimeout(()=>{const cx=150+Math.random()*980,cy=90+Math.random()*300;tone(300+Math.random()*300,0,.3,'triangle',.08);
+  for(let i=0;i<28;i++){const d=document.createElement('div');d.className='fw';d.style.background=cols[i%4];d.style.left=cx+'px';d.style.top=cy+'px';box.appendChild(d);
+   const a=i/28*2*Math.PI,r=80+Math.random()*70;d.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+40}px)`,opacity:0}],{duration:1400,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>d.remove()}},b*380)}
+
+/* ---------- init ---------- */
+const ornURL='url("data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 34"><g transform="translate(0,2)">${ornCell('#FEC50C')}</g><g transform="translate(34,2)">${ornCell('#00AFCA')}</g></svg>`)+'")';
+document.querySelectorAll('.orn').forEach(o=>o.style.backgroundImage=ornURL);
+document.querySelectorAll('[data-sun]').forEach(e=>e.innerHTML=sunSVG());
+document.getElementById('pFlag').innerHTML=`<div style="width:300px;box-shadow:0 4px 12px rgba(0,0,0,.2)">${flagSVG()}</div>`;
+document.getElementById('pEmb').innerHTML=`<div style="width:200px;height:200px">${emblemSVG()}</div>`;
+document.getElementById('finFlag').innerHTML=`<div style="box-shadow:0 8px 30px rgba(0,0,0,.3)">${flagSVG()}</div>`;
+document.getElementById('gi1').innerHTML=`<svg viewBox="-100 -40 200 80" height="90">${EAGLE.split(G).join('#00AFCA')}</svg>`;
+document.getElementById('gi2').innerHTML=`<svg viewBox="0 0 120 80" height="90"><path d="M20,60 C24,44 40,36 58,38 L70,20 L76,24 L72,40 C86,42 96,50 100,62 L92,62 L88,54 L80,70 L72,70 L74,56 L50,58 L44,72 L36,72 L38,58 L28,62 L24,74 L16,74Z" fill="#E0A800"/><path d="M50,40 C40,20 52,6 70,4 C62,14 64,24 72,30Z" fill="#FEC50C"/></svg>`;
+document.getElementById('gi3').innerHTML=`<div style="height:90px;width:90px">${shanSVG()}</div>`;
+document.getElementById('places').innerHTML=PLACES.map(p=>`<div class="card place" onclick="tog(this)">${PL[p[0]]}<div class="t">${p[1]}</div><div class="f">${p[2]}</div></div>`).join('');
+document.getElementById('r0').innerHTML=`<div style="width:120px;height:120px;margin:auto">${sunSVG()}</div>`;
+document.getElementById('r1').innerHTML=`<svg viewBox="-100 -40 200 80" style="width:200px;height:120px">${EAGLE.split(G).join('#00AFCA')}</svg>`;
+document.getElementById('r2').innerHTML=`<div style="width:120px;height:120px;margin:auto">${shanSVG()}</div>`;
+initHearts();drawTrain();initTree();initSit();gStart();fit();go(0);
+</script>
+</body></html>
